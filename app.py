@@ -176,62 +176,63 @@ with tab1:
 
     with st.container(border=True):
         y_upper = max(85.0, float(np.max(window)) * 1.15, pred_pm25 * 1.15)
-        fig, ax = plt.subplots(figsize=(9.5, 4.3))
+        fig, ax = plt.subplots(figsize=(8.5, 3.6))
         fig.patch.set_facecolor("#ffffff")
         ax.set_facecolor("#ffffff")
 
-        ax.axhspan(0, 37.5, color="#dcfce7", alpha=0.45, label="Moderate Zone (<= 37.5)")
-        ax.axhspan(37.5, 75.0, color="#fef9c3", alpha=0.55, label="Elevated Zone (37.5 - 75.0)")
-        ax.axhspan(75.0, y_upper, color="#fee2e2", alpha=0.50, label="High Zone (> 75.0)")
+        ax.axhspan(0, 37.5, color="#dcfce7", alpha=0.45, label="<= 37.5")
+        ax.axhspan(37.5, 75.0, color="#fef9c3", alpha=0.55, label="37.5-75.0")
+        ax.axhspan(75.0, y_upper, color="#fee2e2", alpha=0.50, label="> 75.0")
 
-        ax.axhline(37.5, color="#ca8a04", linestyle="--", linewidth=1.2)
-        ax.axhline(75.0, color="#dc2626", linestyle="--", linewidth=1.2)
+        ax.axhline(37.5, color="#ca8a04", linestyle="--", linewidth=1.0)
+        ax.axhline(75.0, color="#dc2626", linestyle="--", linewidth=1.0)
 
         x_hist = np.arange(1, look_back + 1)
         ax.plot(
             x_hist, window,
-            marker="o", markersize=6.5, linewidth=2.5,
-            color="#1d4ed8", label="Historical PM2.5"
+            marker="o", markersize=5, linewidth=2.0,
+            color="#1d4ed8", label="Historical"
         )
         ax.plot(
             [look_back, look_back + 1],
             [latest_val, pred_pm25],
-            marker="o", markersize=7.5, linewidth=2.5, linestyle="--",
-            color="#e11d48", label="Predicted Next Step (t+1)"
+            marker="o", markersize=5.5, linewidth=2.0, linestyle="--",
+            color="#e11d48", label="Pred (t+1)"
         )
 
         ax.annotate(
-            f"Latest: {latest_val:.1f}",
+            f"t: {latest_val:.1f}",
             xy=(look_back, latest_val),
-            xytext=(-22, -20),
+            xytext=(-16, -16),
             textcoords="offset points",
-            fontsize=9,
+            fontsize=8,
             fontweight="bold",
             color="#1e3a8a",
-            bbox=dict(boxstyle="round,pad=0.2", facecolor="#eff6ff", edgecolor="#93c5fd", lw=1),
+            bbox=dict(boxstyle="round,pad=0.18", facecolor="#eff6ff", edgecolor="#93c5fd", lw=0.8),
         )
         ax.annotate(
-            f"Pred: {pred_pm25:.2f}",
+            f"t+1: {pred_pm25:.2f}",
             xy=(look_back + 1, pred_pm25),
-            xytext=(0, 11),
+            xytext=(0, 9),
             textcoords="offset points",
             ha="center",
-            fontsize=9.5,
+            fontsize=8,
             fontweight="bold",
             color="#9f1239",
-            bbox=dict(boxstyle="round,pad=0.25", facecolor="#fff1f2", edgecolor="#fda4af", lw=1),
+            bbox=dict(boxstyle="round,pad=0.18", facecolor="#fff1f2", edgecolor="#fda4af", lw=0.8),
         )
 
         ax.set_ylim(0, y_upper)
         ax.set_xlim(0.5, look_back + 1.6)
         ax.set_xticks(list(range(1, look_back + 2)))
-        ax.set_title("Historical PM2.5 Sequence & Next-Step Forecast", fontsize=12, fontweight="bold", pad=10)
-        ax.set_xlabel("Time Step in Sliding Window")
-        ax.set_ylabel("PM2.5 Concentration")
+        ax.tick_params(axis="both", labelsize=8.5)
+        ax.set_title("PM2.5 Historical & Next-Step Forecast", fontsize=10.5, fontweight="bold", pad=8)
+        ax.set_xlabel("Time Step", fontsize=8.5)
+        ax.set_ylabel("PM2.5", fontsize=8.5)
         ax.grid(True, linestyle=":", alpha=0.45, color="#94a3b8")
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
-        ax.legend(loc="upper left", ncol=2, fontsize=8.5, frameon=True, facecolor="#ffffff", edgecolor="#e2e8f0")
+        ax.legend(loc="upper left", ncol=3, fontsize=7.5, frameon=True, facecolor="#ffffff", edgecolor="#e2e8f0")
         plt.tight_layout()
         st.pyplot(fig)
 
