@@ -159,16 +159,14 @@ with tab1:
 
     show_pm25_status(pred_pm25)
 
-    # --- กราฟโทนสว่าง คอนทราสต์ชัด อ่านง่าย ---
     y_upper = max(85.0, float(np.max(window)) * 1.15, pred_pm25 * 1.15)
     fig, ax = plt.subplots(figsize=(9.5, 4.3))
     fig.patch.set_facecolor("#ffffff")
     ax.set_facecolor("#ffffff")
 
-    # โซนสีคุณภาพอากาศอ่อนๆ ด้านหลังกราฟ
-    ax.axhspan(0, 37.5, color="#dcfce7", alpha=0.45, label="โซนต่ำ-ปานกลาง (<= 37.5)")
-    ax.axhspan(37.5, 75.0, color="#fef9c3", alpha=0.55, label="โซนเริ่มมีผลกระทบ (37.5 - 75.0)")
-    ax.axhspan(75.0, y_upper, color="#fee2e2", alpha=0.50, label="โซนมีผลกระทบสูง (> 75.0)")
+    ax.axhspan(0, 37.5, color="#dcfce7", alpha=0.45, label="Moderate Zone (<= 37.5)")
+    ax.axhspan(37.5, 75.0, color="#fef9c3", alpha=0.55, label="Elevated Zone (37.5 - 75.0)")
+    ax.axhspan(75.0, y_upper, color="#fee2e2", alpha=0.50, label="High Zone (> 75.0)")
 
     ax.axhline(37.5, color="#ca8a04", linestyle="--", linewidth=1.2)
     ax.axhline(75.0, color="#dc2626", linestyle="--", linewidth=1.2)
@@ -177,18 +175,17 @@ with tab1:
     ax.plot(
         x_hist, window,
         marker="o", markersize=6.5, linewidth=2.5,
-        color="#1d4ed8", label="ค่า PM2.5 ย้อนหลัง (Historical)"
+        color="#1d4ed8", label="Historical PM2.5"
     )
     ax.plot(
         [look_back, look_back + 1],
         [latest_val, pred_pm25],
         marker="o", markersize=7.5, linewidth=2.5, linestyle="--",
-        color="#e11d48", label="ค่าพยากรณ์ถัดไป (Predicted t+1)"
+        color="#e11d48", label="Predicted Next Step (t+1)"
     )
 
-    # ป้ายตัวเลขเฉพาะจุดล่าสุดและจุดที่พยากรณ์ เพื่อไม่ให้ตัวเลขทับกัน
     ax.annotate(
-        f"ล่าสุด: {latest_val:.1f}",
+        f"Latest: {latest_val:.1f}",
         xy=(look_back, latest_val),
         xytext=(-18, -20),
         textcoords="offset points",
@@ -198,7 +195,7 @@ with tab1:
         bbox=dict(boxstyle="round,pad=0.2", facecolor="#eff6ff", edgecolor="#93c5fd", lw=1)
     )
     ax.annotate(
-        f"พยากรณ์: {pred_pm25:.2f}",
+        f"Pred: {pred_pm25:.2f}",
         xy=(look_back + 1, pred_pm25),
         xytext=(0, 11),
         textcoords="offset points",
@@ -212,9 +209,9 @@ with tab1:
     ax.set_ylim(0, y_upper)
     ax.set_xlim(0.5, look_back + 1.6)
     ax.set_xticks(list(range(1, look_back + 2)))
-    ax.set_title("เปรียบเทียบค่า PM2.5 ย้อนหลังและค่าพยากรณ์ก้าวถัดไป", fontsize=12, fontweight="bold", pad=10)
-    ax.set_xlabel("ลำดับเวลาในหน้าต่างย้อนหลัง (Time Step)")
-    ax.set_ylabel("ความเข้มข้น PM2.5")
+    ax.set_title("Historical PM2.5 Sequence & Next-Step Forecast", fontsize=12, fontweight="bold", pad=10)
+    ax.set_xlabel("Time Step in Sliding Window")
+    ax.set_ylabel("PM2.5 Concentration")
     ax.grid(True, linestyle=":", alpha=0.45, color="#94a3b8")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
