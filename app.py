@@ -5,52 +5,160 @@ import matplotlib.pyplot as plt
 import streamlit as st
 import tensorflow as tf
 
+# --- 1. ตั้งค่าหน้าเว็บ ---
 st.set_page_config(
     page_title="PM2.5 Sequential Forecasting Studio",
-    page_icon="🌫️",
+    page_icon="🌈",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
+# --- 2. ตกแต่ง CSS โทนสีสันสดใส ทันสมัย และมีมิติ ---
 st.markdown("""
 <style>
-    .block-container { padding-top: 1.5rem; padding-bottom: 2.5rem; }
-    .hero-banner {
-        background: linear-gradient(120deg, #0b1f3a 0%, #164e87 55%, #1d70b8 100%);
-        padding: 22px 26px;
-        border-radius: 16px;
+    @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Prompt', sans-serif;
+    }
+
+    .stApp {
+        background:
+            radial-gradient(circle at 10% 10%, rgba(14, 165, 233, 0.11), transparent 36%),
+            radial-gradient(circle at 90% 15%, rgba(16, 185, 129, 0.11), transparent 38%),
+            radial-gradient(circle at 50% 95%, rgba(99, 102, 241, 0.08), transparent 42%),
+            #f4f8fc;
+    }
+
+    .block-container {
+        padding-top: 1.4rem;
+        padding-bottom: 2.5rem;
+    }
+
+    .hero-card {
+        background: linear-gradient(125deg, #0f172a 0%, #0284c7 48%, #0d9488 100%);
+        padding: 26px 30px;
+        border-radius: 20px;
         color: #ffffff;
+        box-shadow: 0 14px 32px rgba(2, 132, 199, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        margin-bottom: 20px;
+    }
+
+    .hero-pill {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #f0fdfa;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        margin-bottom: 10px;
+    }
+
+    .hero-card h1 {
+        color: #ffffff !important;
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+        line-height: 1.25;
+    }
+
+    .hero-card p {
+        color: #e0f2fe;
+        margin: 0;
+        font-size: 0.98rem;
+        font-weight: 300;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        border-radius: 18px;
+        padding: 20px 22px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
         margin-bottom: 18px;
     }
-    .hero-banner h1 { color: #ffffff !important; font-size: 1.85rem; margin: 0 0 6px 0; }
-    .hero-banner p { color: #e2e8f0; margin: 0; font-size: 0.95rem; }
-    .section-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 18px 20px;
-        margin-bottom: 16px;
+
+    .aqi-banner {
+        padding: 16px 20px;
+        border-radius: 16px;
+        border-left: 7px solid;
+        margin: 14px 0 20px 0;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
     }
-    .status-banner {
-        padding: 14px 18px;
-        border-radius: 12px;
-        border-left: 6px solid;
-        margin: 14px 0 18px 0;
+
+    .aqi-title {
+        font-size: 1.06rem;
+        font-weight: 700;
+        margin-bottom: 4px;
     }
+
+    .aqi-desc {
+        font-size: 0.93rem;
+        line-height: 1.5;
+    }
+
     div[data-testid="stMetric"] {
-        background: #f8fafc;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
         border: 1px solid #e2e8f0;
-        padding: 12px 14px;
-        border-radius: 12px;
+        border-top: 4px solid #0ea5e9;
+        padding: 14px 16px;
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
+
     .stButton > button[kind="primary"] {
-        border-radius: 10px;
-        height: 2.8rem;
+        background: linear-gradient(90deg, #0284c7 0%, #0d9488 100%);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        height: 3rem;
+        font-size: 1rem;
         font-weight: 600;
+        box-shadow: 0 8px 20px rgba(13, 148, 136, 0.25);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .stButton > button[kind="primary"]:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 24px rgba(2, 132, 199, 0.32);
+    }
+
+    .stButton > button:not([kind="primary"]) {
+        border-radius: 11px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #0f172a;
+        font-weight: 500;
+    }
+
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.75);
+        padding: 6px;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .stTabs [data-baseweb="tab"] {
+        border-radius: 10px;
+        padding: 8px 16px;
+        font-weight: 600;
+    }
+
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #f8fbff 0%, #eef6ff 100%);
+        border-right: 1px solid #dbeafe;
     }
 </style>
 """, unsafe_allow_html=True)
 
+# --- 3. โหลดโมเดลและพารามิเตอร์ Scaler ---
 @st.cache_resource
 def load_model_and_params():
     model = tf.keras.models.load_model("pm25_model.keras")
@@ -75,7 +183,7 @@ def load_bkk_pm25():
 try:
     model, params = load_model_and_params()
 except Exception as e:
-    st.error(f"โหลดโมเดลหรือ scaler_params.json ไม่สำเร็จ: {e}")
+    st.error(f"ไม่สามารถโหลดไฟล์ `pm25_model.keras` หรือ `scaler_params.json` ได้: {e}")
     st.stop()
 
 look_back = int(params.get("look_back", 14))
@@ -91,24 +199,49 @@ def inverse_vals(arr):
 
 def classify_pm25(val):
     if val <= 15.0:
-        return "ดีมาก (อากาศสะอาด)", "#ecfdf5", "#065f46", "#10b981", "ทำกิจกรรมกลางแจ้งได้ตามปกติ"
+        return (
+            "ดีมาก (อากาศสะอาดสดชื่น)",
+            "linear-gradient(90deg, #ecfdf5 0%, #d1fae5 100%)",
+            "#065f46", "#10b981",
+            "ค่าฝุ่นอยู่ในระดับต่ำมาก เหมาะสำหรับกิจกรรมกลางแจ้งและการพักผ่อน"
+        )
     elif val <= 25.0:
-        return "ดี (คุณภาพอากาศดี)", "#f0fdf4", "#166534", "#22c55e", "ทำกิจกรรมกลางแจ้งได้ตามปกติ"
+        return (
+            "ดี (คุณภาพอากาศดี)",
+            "linear-gradient(90deg, #f0fdf4 0%, #dcfce7 100%)",
+            "#166534", "#22c55e",
+            "คุณภาพอากาศอยู่ในเกณฑ์ดี สามารถทำกิจกรรมกลางแจ้งได้ตามปกติ"
+        )
     elif val <= 37.5:
-        return "ปานกลาง", "#fefce8", "#854d0e", "#eab308", "ผู้ที่ต้องดูแลสุขภาพควรสังเกตอาการผิดปกติ"
+        return (
+            "ปานกลาง (เริ่มมีผลต่อกลุ่มที่ควรระวัง)",
+            "linear-gradient(90deg, #fefce8 0%, #fef08a 100%)",
+            "#854d0e", "#eab308",
+            "ประชาชนทั่วไปใช้ชีวิตได้ตามปกติ ผู้ที่ต้องดูแลสุขภาพเป็นพิเศษควรสังเกตอาการ"
+        )
     elif val <= 75.0:
-        return "เริ่มมีผลกระทบต่อสุขภาพ", "#fff7ed", "#9a3412", "#f97316", "ควรลดกิจกรรมกลางแจ้งที่ใช้แรงมากและสวมหน้ากาก"
+        return (
+            "เริ่มมีผลกระทบต่อสุขภาพ",
+            "linear-gradient(90deg, #fff7ed 0%, #fed7aa 100%)",
+            "#9a3412", "#f97316",
+            "ควรลดกิจกรรมกลางแจ้งที่ใช้แรงมาก และสวมหน้ากากป้องกันฝุ่นเมื่อออกนอกอาคาร"
+        )
     else:
-        return "มีผลกระทบต่อสุขภาพ", "#fef2f2", "#991b1b", "#ef4444", "ควรหลีกเลี่ยงกิจกรรมกลางแจ้งและติดตามประกาศทางการ"
+        return (
+            "มีผลกระทบต่อสุขภาพ",
+            "linear-gradient(90deg, #fef2f2 0%, #fecaca 100%)",
+            "#991b1b", "#ef4444",
+            "ควรหลีกเลี่ยงกิจกรรมกลางแจ้ง ปิดประตูหน้าต่าง และติดตามประกาศจากหน่วยงานทางการ"
+        )
 
 def generate_random_seq(mode, n_points):
     rng = np.random.default_rng()
-    if mode == "อากาศดี (12–20)":
+    if mode == "อากาศดีสดใส (12–20)":
         base = rng.uniform(12.0, 20.0, size=n_points)
     elif mode == "ระดับปานกลาง (26–42)":
         base = rng.uniform(26.0, 42.0, size=n_points)
     else:
-        base = np.linspace(45.0, 72.0, n_points) + rng.normal(0, 4.0, size=n_points)
+        base = np.linspace(46.0, 74.0, n_points) + rng.normal(0, 3.8, size=n_points)
     return np.clip(base, 5.0, 150.0)
 
 bkk_df = load_bkk_pm25()
@@ -119,44 +252,65 @@ if "current_window" not in st.session_state:
         st.session_state.source_label = f"ข้อมูลจริงล่าสุดจาก bangkok-air-quality.csv ({bkk_df['date'].iloc[-look_back]} ถึง {bkk_df['date'].iloc[-1]})"
     else:
         st.session_state.current_window = generate_random_seq("ระดับปานกลาง (26–42)", look_back).astype(np.float32)
-        st.session_state.source_label = "ข้อมูลจำลองเริ่มต้น"
+        st.session_state.source_label = "ชุดข้อมูลจำลองเริ่มต้น"
 
+# --- 4. แถบด้านข้าง (Sidebar) ---
 with st.sidebar:
-    st.markdown("### ⚡ เลือกข้อมูลอัตโนมัติ (ไม่ต้องพิมพ์)")
+    st.markdown("## 🎛️ ศูนย์ควบคุมข้อมูล")
+    st.caption("กดเลือกช่วงข้อมูลจริงหรือสุ่มชุดข้อมูลได้ทันทีโดยไม่ต้องพิมพ์ตัวเลข")
 
     if bkk_df is not None and len(bkk_df) >= look_back:
         max_start = len(bkk_df) - look_back
-        start_idx = st.slider("เลือกจุดเริ่มต้นในชุดข้อมูลจริง", min_value=0, max_value=max_start, value=max_start)
-        if st.button("📥 ดึงช่วงเวลานี้จากชุดข้อมูลจริง", use_container_width=True):
+        start_idx = st.slider("ช่วงเวลาในชุดข้อมูลจริง", min_value=0, max_value=max_start, value=max_start)
+        if st.button("📥 ดึงช่วงเวลานี้จากข้อมูลจริง", use_container_width=True):
             sub = bkk_df.iloc[start_idx : start_idx + look_back]
             st.session_state.current_window = sub["pm25"].to_numpy(dtype=np.float32)
             st.session_state.source_label = f"ชุดข้อมูลจริง ({sub['date'].iloc[0]} ถึง {sub['date'].iloc[-1]})"
+            st.session_state.pop("auto_pred", None)
             st.rerun()
 
     st.markdown("---")
-    rand_mode = st.selectbox("โหมดสุ่มชุดตัวเลข", ["อากาศดี (12–20)", "ระดับปานกลาง (26–42)", "แนวโน้มฝุ่นสูง (45–72)"])
+    rand_mode = st.selectbox(
+        "โหมดสุ่มชุดข้อมูลตามสถานการณ์",
+        ["อากาศดีสดใส (12–20)", "ระดับปานกลาง (26–42)", "แนวโน้มฝุ่นสูง (46–74)"]
+    )
     if st.button("🎲 สุ่มชุดข้อมูลใหม่", use_container_width=True):
         st.session_state.current_window = generate_random_seq(rand_mode, look_back).astype(np.float32)
-        st.session_state.source_label = f"สุ่มอัตโนมัติ ({rand_mode})"
+        st.session_state.source_label = f"สุ่มอัตโนมัติ • {rand_mode}"
+        st.session_state.pop("auto_pred", None)
         st.rerun()
 
     st.markdown("---")
-    st.write(f"- **Window (`look_back`):** {look_back} จุด")
-    st.write(f"- **ช่วงสเกล Train:** {data_min:.1f} – {data_max:.1f}")
+    st.markdown("### 🧩 รายละเอียดโมเดล")
+    st.info(
+        f"**Window (`look_back`):** {look_back} จุด\n\n"
+        f"**ช่วงสเกล Train:** {data_min:.1f} – {data_max:.1f}\n\n"
+        f"**Dataset:** `bangkok-air-quality.csv`"
+    )
 
+# --- 5. ส่วนหัวหลัก (Hero Banner) ---
 st.markdown("""
-<div class="hero-banner">
-    <h1>🌫️ PM2.5 Sequential Forecasting Studio</h1>
-    <p>กดเลือกช่วงข้อมูลจริง สุ่มชุดข้อมูล หรือกดพยากรณ์ได้ทันทีโดยไม่ต้องพิมพ์ตัวเลขเอง</p>
+<div class="hero-card">
+    <div class="hero-pill">✨ SEQUENTIAL DEEP LEARNING • PM2.5 FORECASTING</div>
+    <h1>🌈 PM2.5 Sequential Forecasting Studio</h1>
+    <p>แดชบอร์ดพยากรณ์ค่าฝุ่น PM2.5 ล่วงหน้า 1 ก้าวเวลา พร้อมแสดงแนวโน้ม ระดับคุณภาพอากาศ และข้อจำกัดของระบบอย่างครบถ้วน</p>
 </div>
 """, unsafe_allow_html=True)
 
-tab1, tab2, tab3 = st.tabs(["📈 พยากรณ์และกราฟ", "📋 ค่าที่ใช้ทำนาย", "🛡️ Responsible AI & ข้อจำกัด"])
+# --- 6. แท็บเนื้อหา ---
+tab1, tab2, tab3 = st.tabs([
+    "🚀 พยากรณ์และกราฟแนวโน้ม",
+    "📊 ตารางและสถิติข้อมูล",
+    "🛡️ Responsible AI & ข้อจำกัด"
+])
 
 with tab1:
-    st.markdown('<div class="section-card">', unsafe_allow_html=True)
-    st.caption(f"**แหล่งข้อมูลปัจจุบัน:** {st.session_state.source_label}")
-    run_btn = st.button("🚀 พยากรณ์ค่าถัดไปทันที", type="primary", use_container_width=True)
+    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+    top_l, top_r = st.columns([2.4, 1], vertical_alignment="center")
+    with top_l:
+        st.caption(f"**แหล่งข้อมูลที่กำลังใช้งาน:** {st.session_state.source_label}")
+    with top_r:
+        run_btn = st.button("✨ พยากรณ์ค่าถัดไป", type="primary", use_container_width=True)
 
     window = np.asarray(st.session_state.current_window, dtype=np.float32)
     if run_btn or "auto_pred" not in st.session_state:
@@ -168,35 +322,64 @@ with tab1:
     latest_val = float(window[-1])
     delta_val = pred_pm25 - latest_val
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("ค่าล่าสุด (t)", f"{latest_val:.2f}")
-    c2.metric("พยากรณ์ถัดไป (t+1)", f"{pred_pm25:.2f}", delta=f"{delta_val:+.2f}")
-    c3.metric("ค่าเฉลี่ยย้อนหลัง", f"{np.mean(window):.2f}")
-    c4.metric("ค่าสูงสุดย้อนหลัง", f"{np.max(window):.2f}")
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("ค่าล่าสุด (t)", f"{latest_val:.2f}")
+    m2.metric("พยากรณ์ถัดไป (t+1)", f"{pred_pm25:.2f}", delta=f"{delta_val:+.2f}")
+    m3.metric("ค่าเฉลี่ยย้อนหลัง", f"{np.mean(window):.2f}")
+    m4.metric("ค่าสูงสุดย้อนหลัง", f"{np.max(window):.2f}")
 
-    level_label, bg_col, txt_col, border_col, advice = classify_pm25(pred_pm25)
+    level_label, bg_grad, txt_col, border_col, advice = classify_pm25(pred_pm25)
     st.markdown(
         f"""
-        <div class="status-banner" style="background:{bg_col}; color:{txt_col}; border-left-color:{border_col};">
-            <div style="font-weight:700;">ระดับคุณภาพอากาศที่คาดการณ์: {level_label}</div>
-            <div style="font-size:0.92rem; margin-top:4px;">{advice}</div>
+        <div class="aqi-banner" style="background:{bg_grad}; color:{txt_col}; border-left-color:{border_col};">
+            <div class="aqi-title">ระดับคุณภาพอากาศที่คาดการณ์: {level_label}</div>
+            <div class="aqi-desc">{advice}</div>
         </div>
         """,
         unsafe_allow_html=True
     )
 
-    fig, ax = plt.subplots(figsize=(9.5, 4.2))
+    fig, ax = plt.subplots(figsize=(10, 4.4))
+    fig.patch.set_facecolor("#ffffff")
+    ax.set_facecolor("#fbfdff")
+
     x_hist = np.arange(1, look_back + 1)
-    ax.axhline(37.5, color="#eab308", linestyle=":", linewidth=1.1, label="Threshold 37.5")
-    ax.axhline(75.0, color="#ef4444", linestyle=":", linewidth=1.1, label="Threshold 75.0")
-    ax.plot(x_hist, window, marker="o", linewidth=2.2, color="#1d4ed8", label="Historical PM2.5")
-    ax.plot([look_back, look_back + 1], [latest_val, pred_pm25], marker="o", linewidth=2.2, linestyle="--", color="#dc2626", label="Predicted Next Step")
-    ax.annotate(f"{pred_pm25:.2f}", xy=(look_back + 1, pred_pm25), xytext=(0, 10), textcoords="offset points", ha="center", fontweight="bold", color="#b91c1c")
-    ax.set_title("Historical PM2.5 Sequence & Next-Step Forecast", fontsize=12, fontweight="bold")
-    ax.set_xlabel("Time Step")
-    ax.set_ylabel("PM2.5")
-    ax.legend(loc="upper left", fontsize=8.8)
-    ax.grid(True, linestyle="--", alpha=0.35)
+    ax.axhspan(0, 37.5, color="#10b981", alpha=0.05)
+    ax.axhspan(37.5, 75.0, color="#f59e0b", alpha=0.06)
+    ax.axhline(37.5, color="#eab308", linestyle="--", linewidth=1.1, label="เกณฑ์ปานกลาง (37.5)")
+    ax.axhline(75.0, color="#ef4444", linestyle="--", linewidth=1.1, label="เกณฑ์สูง (75.0)")
+
+    ax.plot(
+        x_hist, window,
+        marker="o", markersize=6, linewidth=2.5,
+        color="#0284c7", label="Historical PM2.5"
+    )
+    ax.plot(
+        [look_back, look_back + 1],
+        [latest_val, pred_pm25],
+        marker="o", markersize=7, linewidth=2.5, linestyle="--",
+        color="#e11d48", label="Predicted Next Step (t+1)"
+    )
+    ax.scatter([look_back + 1], [pred_pm25], color="#e11d48", s=95, zorder=6, edgecolors="#ffffff", linewidth=1.5)
+    ax.annotate(
+        f"{pred_pm25:.2f}",
+        xy=(look_back + 1, pred_pm25),
+        xytext=(0, 12),
+        textcoords="offset points",
+        ha="center",
+        fontsize=10.5,
+        fontweight="bold",
+        color="#be123c",
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#fff1f2", edgecolor="#fda4af", lw=1)
+    )
+
+    ax.set_title("Historical PM2.5 Sequence & Next-Step Forecast", fontsize=12.5, fontweight="bold", color="#0f172a", pad=12)
+    ax.set_xlabel("Time Step in Sliding Window", fontsize=10, color="#334155")
+    ax.set_ylabel("PM2.5 Concentration", fontsize=10, color="#334155")
+    ax.set_xticks(list(range(1, look_back + 2)))
+    ax.tick_params(colors="#334155")
+    ax.legend(loc="upper left", frameon=True, facecolor="#ffffff", edgecolor="#e2e8f0", fontsize=8.8)
+    ax.grid(True, linestyle=":", alpha=0.45, color="#94a3b8")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     plt.tight_layout()
@@ -204,19 +387,28 @@ with tab1:
     st.markdown('</div>', unsafe_allow_html=True)
 
 with tab2:
-    st.markdown('<div class="section-card">', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+    st.markdown("#### สถิติและลำดับค่า PM2.5 ที่ใช้พยากรณ์")
+    s1, s2, s3 = st.columns(3)
+    s1.metric("ค่าต่ำสุด", f"{np.min(window):.2f}")
+    s2.metric("ค่ามัธยฐาน", f"{np.median(window):.2f}")
+    s3.metric("ส่วนเบี่ยงเบนมาตรฐาน (SD)", f"{np.std(window):.2f}")
+
+    st.markdown("")
     hist_df = pd.DataFrame({
-        "Step": [f"t-{look_back - 1 - i}" if i < look_back - 1 else "t (ล่าสุด)" for i in range(look_back)],
-        "PM2.5": np.round(window, 2)
+        "ลำดับ": np.arange(1, look_back + 1),
+        "ตำแหน่งเวลา": [f"t-{look_back - 1 - i}" if i < look_back - 1 else "t (ล่าสุด)" for i in range(look_back)],
+        "ค่า PM2.5": np.round(window, 2)
     })
     st.dataframe(hist_df, use_container_width=True, hide_index=True)
     st.markdown('</div>', unsafe_allow_html=True)
 
 with tab3:
-    st.markdown('<div class="section-card">', unsafe_allow_html=True)
+    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+    st.markdown("#### แหล่งข้อมูล ข้อจำกัด และจริยธรรมการใช้ AI (Responsible AI)")
     st.markdown("""
-    - **แหล่งข้อมูล:** `bangkok-air-quality.csv` จาก `prasertcbs/basic-dataset` บน GitHub
-    - **ข้อจำกัด:** โมเดลพยากรณ์จากลำดับค่าในอดีต จึงอาจคาดการณ์เหตุการณ์ฉับพลันหรือการพุ่งสูงกะทันหันได้ไม่แม่นยำ และไม่ได้รวมปัจจัยอุตุนิยมวิทยาแบบเรียลไทม์
-    - **Responsible AI:** ใช้เพื่อการศึกษาและการวิเคราะห์เบื้องต้นเท่านั้น ไม่ใช้แทนคำเตือนฉุกเฉินหรือคำแนะนำทางการแพทย์ ควรตรวจสอบควบคู่กับประกาศทางการ
+    - **แหล่งข้อมูลอ้างอิง:** ชุดข้อมูลคุณภาพอากาศของกรุงเทพฯ (`bangkok-air-quality.csv`) จากคลังข้อมูลเปิด `prasertcbs/basic-dataset` บน GitHub
+    - **ข้อจำกัดของโมเดล:** โมเดลพยากรณ์จากรูปแบบข้อมูลย้อนหลังในอดีต จึงอาจเกิดความคลาดเคลื่อนสูงในช่วงที่ค่าฝุ่นพุ่งสูงกะทันหัน เปลี่ยนฤดูกาล หรือเกิดเหตุการณ์ฉับพลัน และไม่ได้รวมข้อมูลสภาพอากาศแบบเรียลไทม์
+    - **แนวทางใช้งานอย่างรับผิดชอบ:** แอปพลิเคชันนี้พัฒนาขึ้นเพื่อการศึกษาและการทดลองเชิงวิศวกรรมข้อมูล ไม่ควรใช้แทนคำเตือนภัยฉุกเฉินหรือคำแนะนำทางการแพทย์ และควรตรวจสอบข้อมูลควบคู่กับประกาศจากหน่วยงานทางการเสมอ
     """)
     st.markdown('</div>', unsafe_allow_html=True)
